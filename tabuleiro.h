@@ -1,6 +1,6 @@
 
-#ifndef RACHA_CUCA
-#define RACHA_CUCA
+#ifndef TABULEIRO
+#define TABULEIRO
 
 
 #include <iostream>
