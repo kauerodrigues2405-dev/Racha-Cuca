@@ -51,4 +51,57 @@ bool desifileirarfila(fila *f) {
 }
 
 
+    // Criacao de pilha
+
+    struct Pilha {
+        int topo;
+        int dados[MAX_PILHA];
+    };
+
+    // Funcoes da fila disponibilizados pelo Professor
+    // Inicializa a pilha
+    Pilha* inicializarPilha(){
+        Pilha *p = new Pilha;
+        if (p != NULL){
+            p->topo = 0;
+        }
+        return p;
+    }
+
+    //Verifica se a pilha esta vazia
+    bool pilhaVazia(Pilha *p){
+        return p->topo == 0;
+    }
+
+    //Verifica se a pilha esta cheia
+    bool pilhaCheia(Pilha *p){
+        return p->topo == MAX_PILHA;
+    }
+
+    // Adiciona mais elementos na pilha
+    bool empilhar(Pilha *p, int elem){
+        if (pilhaCheia(p)) return false;
+        p->dados[p->topo] = elem;
+        p->topo++;
+        return true;
+    }
+
+    // Imprime o elemento do topo da pilha
+    int topo(Pilha *p){
+        return p->dados[p->topo-1];
+    }
+
+    // Remove os elementos da pilha
+    void desempilhar(Pilha *p){
+        if (!pilhaVazia(p)){
+            p->topo--;
+        }
+    }
+
+    //Mostra o tamanho da pilha
+    int tamanhoPilha(Pilha *p){
+        return p->topo;
+    }
+
 #endif
+
