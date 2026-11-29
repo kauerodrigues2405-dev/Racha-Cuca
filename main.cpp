@@ -49,3 +49,59 @@ void salvarEstado(Imagem *orig, Tabuleiro *t, const string &caminho){
     }
     liberarImagem(img);
 }
+
+int main(){
+    cout << "==============================================" << endl;
+    cout << "        RACHA CUCA - quebra-cabeca deslizante " << endl;
+    cout << "==============================================" << endl;
+    cout << "Formato de imagem aceito: PPM (P6 ou P3)." << endl;
+    cout << "Valores de N aceitos: " << MIN_N << " a " << MAX_N << "." << endl << endl;
+
+    //Carregar imagem
+    Imagem *original = NULL;
+    while (original == NULL){
+        string caminho = lerLinha("Caminho da imagem (.ppm): ");
+        string erro;
+        original = carregarPPM(caminho, erro);
+        if (original == NULL) cout << "  Erro: " << erro << endl;
+    }
+    cout << "  Imagem carregada: " << original->largura << " x " << original->altura << " pixels." << endl;
+
+    // Ler N
+    int N;
+    while (true){
+        N = lerInteiro("Tamanho N do tabuleiro (2 a 6): ", -1000000, 1000000, -1);
+        if (!nValido(N)){
+            cout << "  N invalido. O programa aceita N de " << MIN_N << " a " << MAX_N << "." << endl;
+        } else if (original->largura < N || original->altura < N){
+            cout << "  A imagem e pequena demais para N = " << N << "." << endl;
+        } else break;
+    }
+    int pw = original->largura / N, ph = original->altura / N;
+    cout << "  Cada peca tera " << pw << " x " << ph << " pixels." << endl;
+    if (original->largura % N != 0 || original->altura % N != 0){
+        cout << "  A imagem nao e multipla de N: foram descartados "
+             << original->largura % N << " pixel(s) a direita e "
+             << original->altura % N << " pixel(s) embaixo." << endl;
+    }
+
+    //Parametros do embaralhamento
+    int padraoMov = N*N*5;
+    int qtdMov = lerInteiro("Movimentos de embaralhamento [Enter = " + to_string(padraoMov) + "]: ",
+                            1, MAX_PILHA, padraoMov);
+    int semente = lerInteiro("Semente aleatoria (0 = usar o relogio) [Enter = 0]: ", 0, 2000000000, 0);
+    if (semente == 0) semente = (int)time(NULL);
+    srand(semente);
+    cout << "  Semente usada: " << semente << " (use a mesma para repetir a partida)." << endl;
+
+    string resp = lerLinha("Salvar imagem de cada passo em '" + string(PASTA_SAIDA) + "/'? (s/n) [Enter = s]: ");
+    bool salvarPassos = !(resp == "n" || resp == "N");
+    resp = lerLinha("Pausar a cada passo (Enter para avancar)? (s/n) [Enter = n]: ");
+    bool pausar = (resp == "s" || resp == "S");
+
+    filesystem::create_directories(PASTA_SAIDA);
+
+    // Cria tabuleiro resolvido
+    Tabuleiro tab;
+    iniciarResolvido(&tab, N);
+    salvarEstado(original, &tab, string(PASTA_SAIDA) + "/estado_final.ppm");
