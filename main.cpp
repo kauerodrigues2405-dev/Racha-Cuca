@@ -105,3 +105,71 @@ int main(){
     Tabuleiro tab;
     iniciarResolvido(&tab, N);
     salvarEstado(original, &tab, string(PASTA_SAIDA) + "/estado_final.ppm");
+
+    //Embaralhar
+    Pilha *historico = inicializarPilha();
+    embaralhar(&tab, qtdMov, historico);
+    while (resolvido(&tab)){
+        embaralhar(&tab, 1, historico);
+    }
+    if (!verificarPecas(&tab)){
+        cout << "ERRO interno: tabuleiro embaralhado inconsistente." << endl;
+        return 1;
+    }
+
+    cout << endl << "Tabuleiro embaralhado:" << endl;
+    imprimirTabuleiro(&tab);
+    salvarEstado(original, &tab, string(PASTA_SAIDA) + "/estado_embaralhado.ppm");
+    if (salvarPassos) salvarEstado(original, &tab, nomePasso(0));
+
+    //Encontrar solucao
+    Pilha *solucao = inicializarPilha();
+    if (N <= MAX_N_BFS){
+        cout << endl << "Estrategia: busca em largura (BFS) - menor numero de movimentos." << endl;
+        long long visitados = 0;
+        clock_t ini = clock();
+        if (!resolverBFS(&tab, solucao, visitados)){
+            cout << "ERRO: a BFS nao encontrou solucao." << endl;
+            return 1;
+        }
+        double ms = 1000.0 * (clock() - ini) / CLOCKS_PER_SEC;
+        cout << "  Estados visitados: " << visitados << " | tempo: " << ms << " ms" << endl;
+    } else {
+        cout << endl << "Estrategia: desfazer o embaralhamento usando a pilha de historico." << endl;
+        resolverDesfazendo(historico, solucao);
+    }
+    int totalPassos = tamanhoPilha(solucao);
+    cout << "  Solucao com " << totalPassos << " movimento(s)." << endl;
+
+    //Mostrar passo a passo
+    int passo = 0;
+    while (!pilhaVazia(solucao)){
+        int destino = topo(solucao);
+        desempilhar(solucao);
+        passo++;
+
+        // confere a validade antes de aplicar
+        if (!movimentoValido(&tab, destino)){
+            cout << "ERRO: movimento invalido no passo " << passo << "." << endl;
+            return 1;
+        }
+        string desc = descreverMovimento(&tab, destino);
+        moverVazio(&tab, destino);
+
+        cout << endl << "Passo " << passo << "/" << totalPassos << ": " << desc << endl;
+        imprimirTabuleiro(&tab);
+        if (salvarPassos) salvarEstado(original, &tab, nomePasso(passo));
+        if (pausar && passo < totalPassos) lerLinha("[Enter] ");
+    }
+
+    //Conferencia
+    cout << "Tabuleiro resolvido?" << (resolvido(&tab) ? "SIM" : "NAO") << endl;
+    cout << "Cada peca aparece uma vez?" << (verificarPecas(&tab) ? "SIM" : "NAO") << endl;
+    cout << "Imagem reconstruida?" << (imagemReconstruida(original, &tab) ? "SIM" : "NAO") << endl;
+    cout << "Imagens salvas na pasta" << PASTA_SAIDA << "/'." << endl;
+
+    delete historico;
+    delete solucao;
+    liberarImagem(original);
+    return 0;
+}
