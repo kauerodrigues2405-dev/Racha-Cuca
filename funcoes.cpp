@@ -1,5 +1,5 @@
-#ifndef ESTRUTURAS_H
-#define ESTRUTURAS_H
+#ifndef TABULEIRO_H
+#define TABULEIRO_H
 
 struct fila {
     int inicio, fim;

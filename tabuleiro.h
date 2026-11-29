@@ -7,13 +7,15 @@
 #include <iomanip>
 #include <string>
 #include <cstdlib>
-#include "estruturas.h"
+#include <unordered_map>
+
 
 using namespace std;
 
 #define MIN_N 2
 #define MAX_N 6
 #define VAZIO 0
+#define MAX_N_BFS 3
 
 struct Tabuleiro {
     int n;
@@ -110,13 +112,12 @@ int vizinhosDoVazio(Tabuleiro *t, int viz[4]){
 
 
 
-
 string descreverMovimento(Tabuleiro *t, int destino){
     int N = t->N;
     int peca = t->pecas[destino];
     string direcao;
-    if (destino == t->vazio - N)      direcao = "desce";      // peca estava acima do vazio
-    else if (destino == t->vazio + N) direcao = "sobe";       // peca estava abaixo
+    if (destino == t->vazio - N)      direcao = "desce";
+    else if (destino == t->vazio + N) direcao = "sobe";
     else if (destino == t->vazio - 1) direcao = "vai para a direita";
     else                              direcao = "vai para a esquerda";
     return "peca " + to_string(peca) + " " + direcao;
@@ -145,7 +146,7 @@ void embaralhar(Tabuleiro *t, int qtd, Pilha *historico){
 
 
 
-unsigned long long codificar(Tabuleiro *t){
+unsigned long codificar(Tabuleiro *t){
     unsigned long long codigo = 0;
     int total = t->N * t->N;
     for (int i = 0; i < total; i++){
@@ -156,8 +157,7 @@ unsigned long long codificar(Tabuleiro *t){
 
 
 
-
-void decodificar(unsigned long long codigo, int N, Tabuleiro *t){
+void decodificar(unsigned long codigo, int N, Tabuleiro *t){
     t->N = N;
     int total = N*N;
     for (int i = total - 1; i >= 0; i--){
@@ -184,6 +184,34 @@ void imprimirTabuleiro(Tabuleiro *t){
         cout << endl << linha << endl;
     }
 }
+
+
+
+
+// Posicao do vazio em um estado codificado.
+int vazioDoCodigo(unsigned long long codigo, int N){
+    Tabuleiro t;
+    decodificar(codigo, N, &t);
+    return t.vazio;
+}
+
+bool resolverBFS(Tabuleiro *inicial, Pilha *solucao, long long &estadosVisitados){
+    int N = inicial->N;
+    Tabuleiro alvo;
+    iniciarResolvido(&alvo, N);
+    unsigned long long codInicio = codificar(inicial);
+    unsigned long long codAlvo = codificar(&alvo);
+
+    // pai[estado] = estado anterior. O inicio aponta para ele mesmo.
+    unordered_map<unsigned long long, unsigned long long> pai;
+    Fila *fila = inicializarFila();
+
+    pai[codInicio] = codInicio;
+    enfileirar(fila, codInicio);
+    bool achou = (codInicio == codAlvo);
+
+
+
 
 
 #endif //RACHA_CUCA_MAIN_H
