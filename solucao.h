@@ -4,6 +4,7 @@
 #include <iostream>
 #include <unordered_map>
 #include "tabuleiro.h"
+#include "Funcoes.h"
 
 using namespace std;
 
@@ -16,23 +17,23 @@ int vazioDoCodigo(unsigned long long codigo, int N){
 }
 
 bool resolverBFS(Tabuleiro *inicial, Pilha *solucao, long long &estadosVisitados){
-    int N = inicial->N;
+    int N = inicial->n;
     Tabuleiro alvo;
-    iniciarResolvido(&alvo, N);
+    iniciaResolvido(&alvo, N);
     unsigned long long codInicio = codificar(inicial);
     unsigned long long codAlvo = codificar(&alvo);
 
     // pai[estado] = estado anterior. O inicio aponta para ele mesmo.
     unordered_map<unsigned long long, unsigned long long> pai;
-    Fila *fila = inicializarFila();
+    fila *fila = inicializarFila();
 
     pai[codInicio] = codInicio;
     enfileirar(fila, codInicio);
     bool achou = (codInicio == codAlvo);
 
-    while (!filaVazia(fila) && !achou){
+    while (!vazia(fila) && !achou){
         unsigned long long atual = frente(fila);
-        desenfileirar(fila);
+        desifileirarfila(fila);
 
         Tabuleiro t;
         decodificar(atual, N, &t);
