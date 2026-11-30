@@ -1,6 +1,7 @@
 
 #ifndef SOLUCAO_H
 #define SOLUCAO_H
+#include <iostream>
 #include <unordered_map>
 #include "tabuleiro.h"
 

@@ -2,7 +2,6 @@
 #ifndef TABULEIRO
 #define TABULEIRO
 
-
 #include <iostream>
 #include <iomanip>
 #include <string>
@@ -48,12 +47,12 @@ bool resolvido( Tabuleiro *t) {
         if (t->pecas[i] != i + 1) {
             return false;
         }
-    }return t->pecas[total - 1] = VAZIO
+    }return t->pecas[total - 1] = VAZIO;
 }
 
 
 bool verificapecasiguais( Tabuleiro *t) {
-    int total = t->N * t->N;
+    int total = t->n * t->n;
     int contagem[MAX_N*MAX_N];
     for (int i = 0; i < total; i++) contagem[i] = 0;
 
@@ -70,7 +69,7 @@ bool verificapecasiguais( Tabuleiro *t) {
 
 //Verifica se o movimento é valido
 bool movimentoValido(Tabuleiro *t, int destino){
-    int N = t->N;
+    int N = t->n;
 
     if (destino < 0 || destino >= N*N) {
         return false;  // fora do tabuleiro
@@ -100,7 +99,7 @@ bool moverVazio(Tabuleiro *t, int destino){
 
 
 int vizinhosDoVazio(Tabuleiro *t, int viz[4]){
-    int N = t->N;
+    int N = t->n;
     int lin = t->vazio / N, col = t->vazio % N;
     int qtd = 0;
     if (lin > 0)     viz[qtd++] = t->vazio - N;   // cima
@@ -113,7 +112,7 @@ int vizinhosDoVazio(Tabuleiro *t, int viz[4]){
 
 
 string descreverMovimento(Tabuleiro *t, int destino){
-    int N = t->N;
+    int N = t->n;
     int peca = t->pecas[destino];
     string direcao;
     if (destino == t->vazio - N)      direcao = "desce";
@@ -125,7 +124,7 @@ string descreverMovimento(Tabuleiro *t, int destino){
 
 
 
-void embaralhar(Tabuleiro *t, int qtd, Pilha *historico){
+void embaralhar(Tabuleiro *t, int qtd,Pilha *historico){
     int anterior = -1;
     for (int i = 0; i < qtd; i++){
         int viz[4];
@@ -148,7 +147,7 @@ void embaralhar(Tabuleiro *t, int qtd, Pilha *historico){
 
 unsigned long codificar(Tabuleiro *t){
     unsigned long long codigo = 0;
-    int total = t->N * t->N;
+    int total = t->n * t->n;
     for (int i = 0; i < total; i++){
         codigo = (codigo << 4) | (unsigned long long)t->pecas[i];
     }
@@ -158,7 +157,7 @@ unsigned long codificar(Tabuleiro *t){
 
 
 void decodificar(unsigned long codigo, int N, Tabuleiro *t){
-    t->N = N;
+    t->n = N;
     int total = N*N;
     for (int i = total - 1; i >= 0; i--){
         t->pecas[i] = (int)(codigo & 15ULL);
@@ -169,7 +168,7 @@ void decodificar(unsigned long codigo, int N, Tabuleiro *t){
 
 // Impressao no terminal
 void imprimirTabuleiro(Tabuleiro *t){
-    int N = t->N;
+    int N = t->n;
     string linha = "+";
     for (int c = 0; c < N; c++) linha += "----+";
 
