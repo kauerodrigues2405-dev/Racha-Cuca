@@ -139,6 +139,82 @@ bool desifileirarfila(fila *f) {
     }
 
 
+    // Le a proxima "palavra" do cabecalho, pulando espacos e comentarios (#).
+bool lerToken(ifstream &arq, string &token){
+    token = "";
+    char c;
+    while (arq.get(c)){
+        if (c == '#'){
+            while (arq.get(c) && c != '\n');
+        } else if (!isspace((unsigned char)c)){
+            token += c;
+            break;
+        }
+    }
+    while (arq.get(c)){
+        if (isspace((unsigned char)c)) break;
+        token += c;
+    }
+    return !token.empty();
+}
+
+// Carrega a imagem
+Imagem* carregarPPM(const string &caminho, string &erro){
+    ifstream arq(caminho.c_str(), ios::binary);
+    if (!arq.is_open()){
+        erro = "arquivo '" + caminho + "' nao encontrado ou sem permissao de leitura.";
+        return NULL;
+    }
+
+    string tipo, sLarg, sAlt, sMax;
+    if (!lerToken(arq, tipo) || (tipo != "P6" && tipo != "P3")){
+        erro = "o arquivo nao e uma imagem PPM (esperado P6 ou P3).";
+        return NULL;
+    }
+    int larg, alt, maxv;
+    if (!lerToken(arq, sLarg) || !lerToken(arq, sAlt) || !lerToken(arq, sMax) ||
+        !textoParaInteiro(sLarg, larg) || !textoParaInteiro(sAlt, alt) ||
+        !textoParaInteiro(sMax, maxv)){
+        erro = "cabecalho PPM invalido.";
+        return NULL;
+    }
+    if (larg <= 0 || alt <= 0 || maxv != 255){
+        erro = "dimensoes invalidas ou valor maximo diferente de 255.";
+        return NULL;
+    }
+
+    Imagem *img = criarImagem(larg, alt);
+    int totalBytes = larg * alt * 3;
+
+    if (tipo == "P6"){
+        arq.read((char*)img->pixels, totalBytes);
+        if (arq.gcount() != totalBytes){
+            erro = "arquivo PPM incompleto.";
+            liberarImagem(img);
+            return NULL;
+        }
+    } else {
+        for (int i = 0; i < totalBytes; i++){
+            string s; int v;
+            if (!lerToken(arq, s) || !textoParaInteiro(s, v) || v < 0 || v > 255){
+                erro = "arquivo PPM (P3) incompleto ou com valor invalido.";
+                liberarImagem(img);
+                return NULL;
+            }
+            img->pixels[i] = (unsigned char)v;
+        }
+    }
+    return img;
+}
+
+bool salvarPPM(const string &caminho, Imagem *img){
+    ofstream arq(caminho.c_str(), ios::binary);
+    if (!arq.is_open()) return false;
+    arq << "P6\n" << img->largura << " " << img->altura << "\n255\n";
+    arq.write((char*)img->pixels, img->largura * img->altura * 3);
+    return true;
+}
+
 
 
 #endif
