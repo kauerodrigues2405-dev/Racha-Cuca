@@ -103,5 +103,43 @@ bool desifileirarfila(fila *f) {
         return p->topo;
     }
 
+#ifndef IMAGEM_H
+#define IMAGEM_H
+
+#include <fstream>
+#include <string>
+#include <cctype>
+#include "tabuleiro.h"
+
+    using namespace std;
+
+    struct Imagem {
+        int largura, altura;
+        unsigned char *pixels;   // largura*altura*3 bytes (R, G, B)
+    };
+
+    Imagem* criarImagem(int largura, int altura){
+        Imagem *img = new Imagem;
+        img->largura = largura;
+        img->altura = altura;
+        img->pixels = new unsigned char[largura * altura * 3];
+        return img;
+    }
+
+    void liberarImagem(Imagem *img){
+        if (img != NULL){
+            delete[] img->pixels;
+            delete img;
+        }
+    }
+
+    // Indice do primeiro byte (R) do pixel (x, y)
+    int indicePixel(Imagem *img, int x, int y){
+        return (y * img->largura + x) * 3;
+    }
+
+
+
+
 #endif
 
