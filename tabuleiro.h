@@ -1,13 +1,10 @@
-
-#ifndef TABULEIRO
-#define TABULEIRO
+#ifndef TABULEIRO_H
+#define TABULEIRO_H
 
 #include <iostream>
 #include <iomanip>
 #include <string>
 #include <cstdlib>
-#include <unordered_map>
-
 
 using namespace std;
 
@@ -18,65 +15,72 @@ using namespace std;
 
 struct Tabuleiro {
     int n;
-    int pecas[MAX_N*MAX_N];
+    int pecas[MAX_N * MAX_N];
     int vazio;
 };
 
+// Valida a entrada do usuario
+bool nValido(int n) {
+    return n >= MIN_N && n <= MAX_N;
+}
 
-// Valida a entrada do usuario.
+// Alias caso use valido(n)
 bool valido(int n) {
-    if (n < MIN_N || n> MAX_N) {
-        return false;
-    }
-    return true;
+    return nValido(n);
 }
 
-
-void iniciaResolvido( Tabuleiro *t, int n) {
+void iniciarResolvido(Tabuleiro *t, int n) {
     t->n = n;
-    for ( int i = 0; i < n*n -1 ; i++) {
-        t->pecas[i] = i+1;
+    for (int i = 0; i < n * n - 1; i++) {
+        t->pecas[i] = i + 1;
     }
-    t->pecas[n*n -1 ] = VAZIO;
-    t -> vazio = n*n-1;
+    t->pecas[n * n - 1] = VAZIO;
+    t->vazio = n * n - 1;
 }
 
-bool resolvido( Tabuleiro *t) {
+// Alias caso use iniciaResolvido
+void iniciaResolvido(Tabuleiro *t, int n) {
+    iniciarResolvido(t, n);
+}
+
+bool resolvido(const Tabuleiro *t) {
     int total = t->n * t->n;
-    for ( int i=0; i < total - 1; i++) {
+    for (int i = 0; i < total - 1; i++) {
         if (t->pecas[i] != i + 1) {
             return false;
         }
-    }return t->pecas[total - 1] = VAZIO;
+    }
+    return t->pecas[total - 1] == VAZIO;
 }
 
-
-bool verificapecasiguais( Tabuleiro *t) {
+bool verificarPecas(const Tabuleiro *t) {
     int total = t->n * t->n;
-    int contagem[MAX_N*MAX_N];
-    for (int i = 0; i < total; i++) contagem[i] = 0;
+    int contagem[MAX_N * MAX_N] = {0};
 
-    for (int i = 0; i < total; i++){
+    for (int i = 0; i < total; i++) {
         int v = t->pecas[i];
         if (v < 0 || v >= total) return false;
         contagem[v]++;
     }
-    for (int i = 0; i < total; i++){
+    for (int i = 0; i < total; i++) {
         if (contagem[i] != 1) return false;
     }
-    return t->pecas[t->vazio] == VAZIO;
+    return t->vazio >= 0 && t->vazio < total && t->pecas[t->vazio] == VAZIO;
 }
 
-//Verifica se o movimento é valido
-bool movimentoValido(Tabuleiro *t, int destino){
-    int N = t->n;
+bool verificapecasiguais(const Tabuleiro *t) {
+    return verificarPecas(t);
+}
 
-    if (destino < 0 || destino >= N*N) {
-        return false;  // fora do tabuleiro
+// Verifica se o movimento e valido
+bool movimentoValido(const Tabuleiro *t, int destino) {
+    int N = t->n;
+    if (destino < 0 || destino >= N * N) {
+        return false;
     }
 
     int linV = t->vazio / N, colV = t->vazio % N;
-    int linD = destino / N,  colD = destino % N;
+    int linD = destino / N, colD = destino % N;
 
     int difLin = abs(linV - linD);
     int difCol = abs(colV - colD);
@@ -85,8 +89,7 @@ bool movimentoValido(Tabuleiro *t, int destino){
 }
 
 // Faz o movimento se ele for valido. Retorna se conseguiu.
-bool moverVazio(Tabuleiro *t, int destino){
-
+bool moverVazio(Tabuleiro *t, int destino) {
     if (!movimentoValido(t, destino)) {
         return false;
     }
@@ -97,21 +100,18 @@ bool moverVazio(Tabuleiro *t, int destino){
     return true;
 }
 
-
-int vizinhosDoVazio(Tabuleiro *t, int viz[4]){
+int vizinhosDoVazio(const Tabuleiro *t, int viz[4]) {
     int N = t->n;
     int lin = t->vazio / N, col = t->vazio % N;
     int qtd = 0;
-    if (lin > 0)     viz[qtd++] = t->vazio - N;   // cima
-    if (lin < N - 1) viz[qtd++] = t->vazio + N;   // baixo
-    if (col > 0)     viz[qtd++] = t->vazio - 1;   // esquerda
-    if (col < N - 1) viz[qtd++] = t->vazio + 1;   // direita
+    if (lin > 0)     viz[qtd++] = t->vazio - N;
+    if (lin < N - 1) viz[qtd++] = t->vazio + N;
+    if (col > 0)     viz[qtd++] = t->vazio - 1;
+    if (col < N - 1) viz[qtd++] = t->vazio + 1;
     return qtd;
 }
 
-
-
-string descreverMovimento(Tabuleiro *t, int destino){
+string descreverMovimento(const Tabuleiro *t, int destino) {
     int N = t->n;
     int peca = t->pecas[destino];
     string direcao;
@@ -122,61 +122,54 @@ string descreverMovimento(Tabuleiro *t, int destino){
     return "peca " + to_string(peca) + " " + direcao;
 }
 
-
-
-void embaralhar(Tabuleiro *t, int qtd,Pilha *historico){
+void embaralhar(Tabuleiro *t, int qtd, Pilha *historico) {
     int anterior = -1;
-    for (int i = 0; i < qtd; i++){
+    for (int i = 0; i < qtd; i++) {
         int viz[4];
         int n = vizinhosDoVazio(t, viz);
 
-        // remove a posicao anterior das opcoes (para nao voltar)
         int opcoes[4], k = 0;
-        for (int j = 0; j < n; j++){
+        for (int j = 0; j < n; j++) {
             if (viz[j] != anterior) opcoes[k++] = viz[j];
         }
         int escolhido = opcoes[rand() % k];
 
         anterior = t->vazio;
-        empilhar(historico, t->vazio);   // guarda de onde o vazio saiu
+        empilhar(historico, t->vazio);
         moverVazio(t, escolhido);
     }
 }
 
-
-
-unsigned long codificar(Tabuleiro *t){
+unsigned long long codificar(const Tabuleiro *t) {
     unsigned long long codigo = 0;
     int total = t->n * t->n;
-    for (int i = 0; i < total; i++){
-        codigo = (codigo << 4) | (unsigned long long)t->pecas[i];
+    for (int i = 0; i < total; i++) {
+        codigo = (codigo << 4) | static_cast<unsigned long long>(t->pecas[i]);
     }
     return codigo;
 }
 
-
-
-void decodificar(unsigned long codigo, int N, Tabuleiro *t){
+void decodificar(unsigned long long codigo, int N, Tabuleiro *t) {
     t->n = N;
-    int total = N*N;
-    for (int i = total - 1; i >= 0; i--){
-        t->pecas[i] = (int)(codigo & 15ULL);
+    int total = N * N;
+    for (int i = total - 1; i >= 0; i--) {
+        t->pecas[i] = static_cast<int>(codigo & 15ULL);
         if (t->pecas[i] == VAZIO) t->vazio = i;
         codigo >>= 4;
     }
 }
 
 // Impressao no terminal
-void imprimirTabuleiro(Tabuleiro *t){
+void imprimirTabuleiro(const Tabuleiro *t) {
     int N = t->n;
     string linha = "+";
     for (int c = 0; c < N; c++) linha += "----+";
 
     cout << linha << endl;
-    for (int l = 0; l < N; l++){
+    for (int l = 0; l < N; l++) {
         cout << "|";
-        for (int c = 0; c < N; c++){
-            int v = t->pecas[l*N + c];
+        for (int c = 0; c < N; c++) {
+            int v = t->pecas[l * N + c];
             if (v == VAZIO) cout << "    |";
             else            cout << " " << setw(2) << v << " |";
         }
@@ -184,12 +177,4 @@ void imprimirTabuleiro(Tabuleiro *t){
     }
 }
 
-
-
-
-
-
-
-
-
-#endif //RACHA_CUCA_MAIN_H
+#endif
