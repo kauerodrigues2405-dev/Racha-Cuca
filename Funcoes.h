@@ -1,24 +1,28 @@
 #ifndef TABULEIRO_H
 #define TABULEIRO_H
+#include <cstdint>
+#define MAX_F 275000;
+#define MAX_P 100000;
+
 
 struct fila {
     int inicio, fim;
     int long long dado;
 };
 
-#define MAX_F 275000;
+
 
 // Funcoes da fila disponibilizados pelo Professor
 
 // Criacao da fila
-fila *F inicializa_fila() {
+fila*  inicializarFila(){
     fila *f = new fila;
-    if ( f == NULL) {
-        cout << "Erro ao inicializar a fila";
-        return 0;
+    if (f != NULL){
+        f->inicio = f->fim = MAX_F-1;
     }
-f->inicio = f->fim - MAX_F - 1;
+    return f;
 }
+
 
 // Verifica se a fila esta vazia
 bool vazia(fila *f){
@@ -30,7 +34,7 @@ bool vazia(fila *f){
 
 // Verifica se a fila esta cheia
 bool cheia(fila *f){
-    if (f->inicio == (f->fim+1)%MAX)
+    if (f->inicio == (f->fim+1)% MAX_F);
         return true;
     return false;
 }
@@ -39,13 +43,13 @@ bool cheia(fila *f){
 // Insere o elemento na fila
 void enfileirar(fila *f, int elem){
     if (!cheia(f)){
-        f->fim = (f->fim+1)%MAX;
-        f->dados[f->fim] = elem;
+        f->fim = (f->fim+1)%MAX_F;
+        f->dado[f->fim] = elem;
     }
 
 //Remove o elemento da fila
-bool desifileirarfila(fila *f) {
-    if (filaVazia()) return false;
+bool desifileirarfila(fila *f){
+    if (vazia()) return false;
 
     f->inicio = (f->fim +1) % MAX_F;
 }
@@ -55,7 +59,7 @@ bool desifileirarfila(fila *f) {
 
     struct Pilha {
         int topo;
-        int dados[MAX_PILHA];
+        int dados[MAX_P];
     };
 
     // Funcoes da fila disponibilizados pelo Professor
@@ -69,13 +73,13 @@ bool desifileirarfila(fila *f) {
     }
 
     //Verifica se a pilha esta vazia
-    bool pilhaVazia(Pilha *p){
+    bool pilhaVazia(const Pilha *p){
         return p->topo == 0;
     }
 
     //Verifica se a pilha esta cheia
     bool pilhaCheia(Pilha *p){
-        return p->topo == MAX_PILHA;
+        return p->topo == MAX_P;
     }
 
     // Adiciona mais elementos na pilha
@@ -104,3 +108,4 @@ bool desifileirarfila(fila *f) {
     }
 
 
+#endif

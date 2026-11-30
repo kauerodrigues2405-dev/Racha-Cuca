@@ -71,3 +71,7 @@ void resolverDesfazendo(Pilha *historico, Pilha *solucao){
         empilhar(solucao, historico->dados[i]);
     }
 }
+
+
+
+#endif
