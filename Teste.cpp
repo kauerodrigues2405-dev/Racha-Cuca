@@ -2,6 +2,7 @@
 #include <fstream>
 #include <string>
 #include <cstdlib>
+#include <cstdio>
 #include "tabuleiro.h"
 #include "imagens.h"
 #include "Funcoes.h"
@@ -26,29 +27,27 @@ Imagem *imagemDeTeste(int larg, int alt) {
     for (int y = 0; y < alt; y++) {
         for (int x = 0; x < larg; x++) {
             int i = indicePixel(img, x, y);
-            img->pixels[i] = (unsigned char) (x * 255 / larg);
-            img->pixels[i + 1] = (unsigned char) (y * 255 / alt);
-            img->pixels[i + 2] = (unsigned char) ((x + y) % 256);
+            img->pixels[i] = static_cast<unsigned char>(x * 255 / larg);
+            img->pixels[i + 1] = static_cast<unsigned char>(y * 255 / alt);
+            img->pixels[i + 2] = static_cast<unsigned char>((x + y) % 256);
         }
     }
     return img;
 }
 
-
-/*Aplica a solucao verificando cada movimento. Retorna true se
- todos foram validos e o tabuleiro terminou resolvido.*/
+/* Aplica a solucao verificando cada movimento. Retorna true se
+   todos foram validos e o tabuleiro terminou resolvido. */
 bool aplicarSolucao(Tabuleiro *t, Pilha *sol, int &qtd) {
     qtd = 0;
     while (!pilhaVazia(sol)) {
         int d = topo(sol);
         desempilhar(sol);
-        if (!moverVazio(t, d)) return false; // moverVazio recusa movimento invalido
+        if (!moverVazio(t, d)) return false;
         if (!verificarPecas(t)) return false;
         qtd++;
     }
     return resolvido(t);
 }
-
 
 void testeEstadoInicial() {
     cout << endl << "1) Estado resolvido para N = 2..6" << endl;
@@ -66,7 +65,6 @@ void testeMovimentos() {
     Tabuleiro t;
     iniciarResolvido(&t, 3);
 
-    // Exemplo do enunciado: so as pecas acima e a esquerda podem ir para o vazio
     verificar(movimentoValido(&t, 5), "canto: peca de cima (pos 5) pode mover");
     verificar(movimentoValido(&t, 7), "canto: peca da esquerda (pos 7) pode mover");
     verificar(!movimentoValido(&t, 4), "diagonal (pos 4) NAO pode mover");
@@ -78,7 +76,6 @@ void testeMovimentos() {
     int viz[4];
     verificar(vizinhosDoVazio(&t, viz) == 2, "canto tem 2 vizinhos");
 
-    // vazio na borda esquerda: pos 2 e numericamente vizinha, mas e outra linha
     moverVazio(&t, 5);
     moverVazio(&t, 4);
     moverVazio(&t, 3);
@@ -96,8 +93,6 @@ void testeMovimentos() {
     for (int i = 0; i < 9; i++) if (t.pecas[i] != antes.pecas[i]) igual = false;
     verificar(!mudou && igual, "movimento invalido e recusado e o tabuleiro nao muda");
 }
-
-
 
 void testeResolucao(int N, int movimentos, int semente) {
     srand(semente);
@@ -131,12 +126,11 @@ void testeResolucao(int N, int movimentos, int semente) {
     delete sol;
 }
 
-
 void testeBFSOtima() {
     cout << endl << "4) BFS encontra o menor caminho" << endl;
     Tabuleiro t;
     iniciarResolvido(&t, 3);
-    moverVazio(&t, 5); // 1 movimento de distancia
+    moverVazio(&t, 5);
     Pilha *sol = inicializarPilha();
     long long vis;
     resolverBFS(&t, sol, vis);
@@ -146,7 +140,7 @@ void testeBFSOtima() {
     iniciarResolvido(&t, 3);
     moverVazio(&t, 5);
     moverVazio(&t, 2);
-    moverVazio(&t, 1); // 3 movimentos
+    moverVazio(&t, 1);
     sol = inicializarPilha();
     resolverBFS(&t, sol, vis);
     verificar(tamanhoPilha(sol) == 3, "estado a 3 movimentos -> solucao com 3 movimentos");
@@ -188,7 +182,6 @@ void testeImagem() {
         liberarImagem(img);
     }
 
-    // Salvar e carregar de volta deve dar a mesma imagem
     Imagem *img = imagemDeTeste(31, 17);
     salvarPPM("teste_tmp.ppm", img);
     string erro;
@@ -207,7 +200,6 @@ void testeEntradasInvalidas() {
     Imagem *img = carregarPPM("arquivo_que_nao_existe.ppm", erro);
     verificar(img == NULL, "arquivo inexistente e recusado (" + erro + ")");
 
-    // arquivo que existe mas nao e PPM
     {
         ofstream f("nao_e_imagem.ppm");
         f << "isto nao e uma imagem";
@@ -216,7 +208,6 @@ void testeEntradasInvalidas() {
     verificar(img == NULL, "arquivo que nao e PPM e recusado (" + erro + ")");
     remove("nao_e_imagem.ppm");
 
-    // PPM cortado no meio
     {
         ofstream f("cortado.ppm", ios::binary);
         f << "P6\n10 10\n255\n" << "abc";
@@ -239,7 +230,7 @@ void testeEntradasInvalidas() {
 }
 
 int main() {
-    cout << "===== TESTES DO RACHA CUCA =====" << endl;
+    cout << "TESTES DO RACHA CUCA" << endl;
     testeEstadoInicial();
     testeMovimentos();
 
@@ -255,7 +246,6 @@ int main() {
     testeImagem();
     testeEntradasInvalidas();
 
-    cout << endl << "================================" << endl;
     cout << "Testes: " << totalTestes << " | Falhas: " << falhas << endl;
     return falhas == 0 ? 0 : 1;
 }
