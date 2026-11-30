@@ -216,6 +216,73 @@ bool salvarPPM(const string &caminho, Imagem *img){
 }
 
 
+// Imagem original recortada para multiplo de N (o "gabarito").
+Imagem* recortarParaMultiplo(Imagem *orig, int N){
+    int pw = orig->largura / N, ph = orig->altura / N;
+    Imagem *r = criarImagem(pw * N, ph * N);
+    for (int y = 0; y < r->altura; y++){
+        for (int x = 0; x < r->largura; x++){
+            int d = indicePixel(r, x, y), o = indicePixel(orig, x, y);
+            r->pixels[d] = orig->pixels[o];
+            r->pixels[d+1] = orig->pixels[o+1];
+            r->pixels[d+2] = orig->pixels[o+2];
+        }
+    }
+    return r;
+}
+
+// Desenha a imagem correspondente ao estado atual do tabuleiro.
+// O espaco vazio e pintado de cinza claro.
+Imagem* montarImagemTabuleiro(Imagem *orig, Tabuleiro *t){
+    int N = t->N;
+    int pw = orig->largura / N, ph = orig->altura / N;
+    Imagem *saida = criarImagem(pw * N, ph * N);
+
+    for (int pos = 0; pos < N*N; pos++){
+        int linDest = pos / N, colDest = pos % N;
+        int peca = t->pecas[pos];
+
+        for (int y = 0; y < ph; y++){
+            for (int x = 0; x < pw; x++){
+                int d = indicePixel(saida, colDest*pw + x, linDest*ph + y);
+                if (peca == VAZIO){
+                    saida->pixels[d] = saida->pixels[d+1] = saida->pixels[d+2] = 200;
+                } else {
+                    int linOrig = (peca-1) / N, colOrig = (peca-1) % N;
+                    int o = indicePixel(orig, colOrig*pw + x, linOrig*ph + y);
+                    saida->pixels[d]   = orig->pixels[o];
+                    saida->pixels[d+1] = orig->pixels[o+1];
+                    saida->pixels[d+2] = orig->pixels[o+2];
+                }
+            }
+        }
+    }
+    return saida;
+}
+
+// Conferir a reconstrucao da imagem
+bool imagemReconstruida(Imagem *orig, Tabuleiro *t){
+    int N = t->N;
+    int pw = orig->largura / N, ph = orig->altura / N;
+    Imagem *montada = montarImagemTabuleiro(orig, t);
+    Imagem *gabarito = recortarParaMultiplo(orig, N);
+    bool igual = true;
+    for (int y = 0; y < gabarito->altura && igual; y++){
+        for (int x = 0; x < gabarito->largura; x++){
+            if (x >= (N-1)*pw && y >= (N-1)*ph) continue;  // bloco retirado
+            int i = indicePixel(gabarito, x, y);
+            if (montada->pixels[i] != gabarito->pixels[i] ||
+                montada->pixels[i+1] != gabarito->pixels[i+1] ||
+                montada->pixels[i+2] != gabarito->pixels[i+2]){
+                igual = false;
+                break;
+            }
+        }
+    }
+    liberarImagem(montada);
+    liberarImagem(gabarito);
+    return igual;
+}
 
 #endif
 
